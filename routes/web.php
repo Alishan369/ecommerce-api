@@ -6,6 +6,7 @@ use App\Mail\OrderStatusUpdated;
 use App\Models\Order;
 use App\Models\User;
 use App\Notifications\ResetPasswordLink;
+use App\Support\StoredImage;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 
@@ -31,12 +32,12 @@ Route::get('/storage/{path}', function (string $path) {
 
     // A fresh volume starts empty: restore the file from the committed catalogue media on first request.
     if (! is_file($file)) {
-        $seed = database_path('seeders/catalog/media/'.$path);
+        $seed = StoredImage::seedPath($path);
         abort_unless(is_file($seed), 404);
         try {
             File::ensureDirectoryExists(dirname($file));
             File::copy($seed, $file);
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // Read-only or missing volume: serve the bundled copy instead of failing.
             $file = $seed;
         }
@@ -48,7 +49,7 @@ Route::get('/storage/{path}', function (string $path) {
     ]);
 })->where('path', '.*');
 
-Route::get('/robots.txt',[SeoController::class, 'robots']);
+Route::get('/robots.txt', [SeoController::class, 'robots']);
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap']);
 
 // Local only: preview the customer emails in a browser, e.g. /dev/mail/placed or /dev/mail/shipped.

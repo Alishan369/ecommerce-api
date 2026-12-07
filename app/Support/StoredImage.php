@@ -22,6 +22,9 @@ final class StoredImage
         return match (true) {
             ! $image => null,
             self::isExternal($image) => $image,
+            // A file lost from storage (e.g. a wiped volume) gets no link, so the storefront
+            // shows its placeholder instead of a broken image.
+            ! self::exists($image) => null,
             // Built from the current request's host (and https when forced), not the
             // APP_URL baked into config, so links stay valid if APP_URL is unset or http://.
             default => url('storage/'.ltrim($image, '/')),
@@ -79,6 +82,20 @@ final class StoredImage
         if ($image && ! self::isExternal($image)) {
             Storage::disk('public')->delete($image);
         }
+    }
+
+    /** On the public disk, or in the committed catalogue media that the /storage route restores from. */
+    public static function exists(string $image): bool
+    {
+        $image = ltrim($image, '/');
+
+        return ! str_contains($image, '..')
+            && (Storage::disk('public')->exists($image) || is_file(self::seedPath($image)));
+    }
+
+    public static function seedPath(string $image): string
+    {
+        return database_path('seeders/catalog/media/'.ltrim($image, '/'));
     }
 
     private static function isExternal(string $image): bool

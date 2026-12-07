@@ -33,7 +33,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Off: serving this private disk registers its own /storage/{path} route, which would
+            // shadow the public /storage route in routes/web.php and break every image and video.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

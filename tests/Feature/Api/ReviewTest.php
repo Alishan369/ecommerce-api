@@ -3,7 +3,6 @@
 namespace Tests\Feature\Api;
 
 use App\Models\Order;
-use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\BuildsShop;
 use Tests\TestCase;
