@@ -72,8 +72,6 @@ Route::prefix('v1')->name('v1.')->group(function () {
             ->parameters(['products' => 'product:slug'])
             ->only(['index', 'show']);
 
-        // Ratings & reviews: list, average and per-star breakdown.
-        Route::get('products/{product:slug}/reviews', [ReviewController::class, 'index'])->name('products.reviews.index');
 
         Route::get('payments/methods', [PaymentController::class, 'methods'])->name('payments.methods');
 
@@ -111,6 +109,12 @@ Route::prefix('v1')->name('v1.')->group(function () {
             ->whereNumber('item')
             ->name('items.remove');
     });
+
+    // Ratings & reviews: list, average and per-star breakdown. Not shared-cached,
+    // so a customer sees their new review (and the updated average) straight away.
+    Route::get('products/{product:slug}/reviews', [ReviewController::class, 'index'])
+        ->middleware('throttle:public')
+        ->name('products.reviews.index');
 
     /* ---------------------------------------------------------------
      | "Track your order" without signing in — order number + email.
