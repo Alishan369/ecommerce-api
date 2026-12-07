@@ -16,6 +16,7 @@ class Product extends Model
         'category_id', 'name', 'slug', 'sku', 'description', 'short_description', 'image',
         'gender', 'concentration', 'size_ml', 'fragrance_family', 'notes',
         'price', 'sale_price', 'stock', 'is_active', 'is_featured', 'is_bestseller',
+        'rating_avg', 'rating_count',
     ];
 
     public const GENDERS = ['men', 'women', 'unisex'];
@@ -35,6 +36,8 @@ class Product extends Model
         'notes' => 'array',
         'price' => 'decimal:2',
         'sale_price' => 'decimal:2',
+        'rating_avg' => 'decimal:2',
+        'rating_count' => 'integer',
     ];
 
     protected static function boot(): void
@@ -67,6 +70,22 @@ class Product extends Model
     public function category()
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    /** Recalculates the stored average and count from the product's reviews. */
+    public function refreshRating(): void
+    {
+        $stats = $this->reviews()->selectRaw('COUNT(*) as total, AVG(rating) as average')->first();
+
+        $this->forceFill([
+            'rating_count' => (int) $stats->total,
+            'rating_avg' => round((float) $stats->average, 2),
+        ])->saveQuietly();
     }
 
     public function getImageUrlAttribute(): ?string

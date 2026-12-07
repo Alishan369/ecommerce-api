@@ -18,6 +18,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ScentFamilyController;
 use App\Http\Controllers\SiteMediaController;
 use App\Http\Controllers\StoreController;
@@ -70,6 +71,9 @@ Route::prefix('v1')->name('v1.')->group(function () {
         Route::apiResource('products', ProductController::class)
             ->parameters(['products' => 'product:slug'])
             ->only(['index', 'show']);
+
+        // Ratings & reviews: list, average and per-star breakdown.
+        Route::get('products/{product:slug}/reviews', [ReviewController::class, 'index'])->name('products.reviews.index');
 
         Route::get('payments/methods', [PaymentController::class, 'methods'])->name('payments.methods');
 
@@ -148,6 +152,11 @@ Route::prefix('v1')->name('v1.')->group(function () {
                 ->where('orderNumber', Order::NUMBER_PATTERN)
                 ->name('orders.show');
 
+            // A customer's own rating & review of a product (one each; posting again updates it).
+            Route::get('products/{product:slug}/reviews/mine', [ReviewController::class, 'mine'])->name('products.reviews.mine');
+            Route::post('products/{product:slug}/reviews', [ReviewController::class, 'store'])->name('products.reviews.store');
+            Route::delete('products/{product:slug}/reviews', [ReviewController::class, 'destroy'])->name('products.reviews.destroy');
+
             Route::apiResource('addresses', AddressController::class)
                 ->only(['index', 'store', 'update', 'destroy'])
                 ->whereNumber('address');
@@ -174,6 +183,9 @@ Route::prefix('v1')->name('v1.')->group(function () {
             Route::post('products', [ProductController::class, 'store'])->name('products.store');
             Route::match(['put', 'patch'], 'products/{product:id}', [ProductController::class, 'update'])->name('products.update');
             Route::delete('products/{product:id}', [ProductController::class, 'destroy'])->name('products.destroy');
+
+            Route::get('reviews', [ReviewController::class, 'adminIndex'])->name('reviews.index');
+            Route::delete('reviews/{review}', [ReviewController::class, 'adminDestroy'])->whereNumber('review')->name('reviews.destroy');
 
             Route::get('orders', [OrderController::class, 'adminIndex'])->name('orders.index');
             Route::get('orders/{order}', [OrderController::class, 'adminShow'])

@@ -140,6 +140,7 @@ class ProductRepository implements ProductRepositoryInterface
             'price_asc' => $query->orderByRaw('COALESCE(sale_price, price) asc')->orderBy('id'),
             'price_desc' => $query->orderByRaw('COALESCE(sale_price, price) desc')->orderBy('id'),
             'name_asc' => $query->orderBy('name')->orderBy('id'),
+            'rating' => $query->orderByDesc('rating_avg')->orderByDesc('rating_count')->orderBy('id', 'desc'),
             'stock_asc' => $query->orderBy('stock')->orderBy('name'), // admin restock view
             'featured' => $query->orderByDesc('is_featured')->orderByDesc('is_bestseller')->latest()->orderBy('id', 'desc'),
             'discount' => $query

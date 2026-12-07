@@ -8,7 +8,7 @@ use Illuminate\Validation\Rule;
 
 class ProductFiltersRequest extends FormRequest
 {
-    public const SORTS = ['featured', 'latest', 'newest', 'price_asc', 'price_desc', 'name_asc', 'discount', 'stock_asc'];
+    public const SORTS = ['featured', 'latest', 'newest', 'price_asc', 'price_desc', 'name_asc', 'discount', 'stock_asc', 'rating'];
 
     public function rules(): array
     {

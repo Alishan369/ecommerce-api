@@ -37,6 +37,10 @@ class ProductResource extends JsonResource
             'is_active' => (bool) $this->is_active,
             'is_featured' => (bool) $this->is_featured,
             'is_bestseller' => (bool) $this->is_bestseller,
+            'rating' => [
+                'average' => (float) $this->rating_avg,
+                'count' => (int) $this->rating_count,
+            ],
             'category' => new CategoryResource($this->whenLoaded('category')),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
