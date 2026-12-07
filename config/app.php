@@ -68,10 +68,12 @@ return [
     'timezone' => env('APP_TIMEZONE', 'Asia/Kolkata'),
 
     // Comma-separated proxy IPs/CIDRs (or *) whose X-Forwarded-* headers are trusted — e.g. Cloudflare.
-    'trusted_proxies' => env('TRUSTED_PROXIES'),
+    // Hosted platforms (Wasmer, Render, ...) put a proxy in front of the app: trust it in production by default.
+    'trusted_proxies' => env('TRUSTED_PROXIES', env('APP_ENV') === 'production' ? '*' : null),
 
     // Generate https:// URLs (emails, image links) even if TLS ends at a proxy in front of the app.
-    'force_https' => (bool) env('FORCE_HTTPS', false),
+    // On by default in production: an https storefront (Vercel) blocks http:// images as mixed content.
+    'force_https' => (bool) env('FORCE_HTTPS', env('APP_ENV') === 'production'),
 
     /*
     |--------------------------------------------------------------------------

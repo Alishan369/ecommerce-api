@@ -33,11 +33,19 @@ Route::get('/storage/{path}', function (string $path) {
     if (! is_file($file)) {
         $seed = database_path('seeders/catalog/media/'.$path);
         abort_unless(is_file($seed), 404);
-        File::ensureDirectoryExists(dirname($file));
-        File::copy($seed, $file);
+        try {
+            File::ensureDirectoryExists(dirname($file));
+            File::copy($seed, $file);
+        } catch (\Throwable) {
+            // Read-only or missing volume: serve the bundled copy instead of failing.
+            $file = $seed;
+        }
     }
 
-    return response()->file($file);
+    return response()->file($file, [
+        'Cache-Control' => 'public, max-age=604800',
+        'Cross-Origin-Resource-Policy' => 'cross-origin', // the storefront is on another domain
+    ]);
 })->where('path', '.*');
 
 Route::get('/robots.txt',[SeoController::class, 'robots']);

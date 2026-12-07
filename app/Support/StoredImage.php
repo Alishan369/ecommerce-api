@@ -22,7 +22,9 @@ final class StoredImage
         return match (true) {
             ! $image => null,
             self::isExternal($image) => $image,
-            default => Storage::disk('public')->url($image),
+            // Built from the current request's host (and https when forced), not the
+            // APP_URL baked into config, so links stay valid if APP_URL is unset or http://.
+            default => url('storage/'.ltrim($image, '/')),
         };
     }
 
