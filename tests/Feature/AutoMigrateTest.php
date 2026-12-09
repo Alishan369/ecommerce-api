@@ -36,7 +36,7 @@ class AutoMigrateTest extends TestCase
         Artisan::call('migrate:rollback', ['--step' => 1, '--force' => true]);
         $this->assertFalse(Schema::hasTable('product_media'));
 
-        $this->getJson('/api/v1/health')->assertOk();
+        $this->getJson('/api/v1/health')->assertOk()->assertJsonPath('migrations.pending', 0);
 
         $this->assertTrue(Schema::hasTable('product_media'));
         $this->assertFileExists($this->marker);
@@ -52,7 +52,9 @@ class AutoMigrateTest extends TestCase
         config(['app.auto_migrate' => false]);
         Artisan::call('migrate:rollback', ['--step' => 1, '--force' => true]);
 
-        $this->getJson('/api/v1/health')->assertOk();
+        $this->getJson('/api/v1/health')->assertOk()
+            ->assertJsonPath('migrations.auto', false)
+            ->assertJsonPath('migrations.pending', 1);
 
         $this->assertFalse(Schema::hasTable('product_media'));
         $this->assertFileDoesNotExist($this->marker);

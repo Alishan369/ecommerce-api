@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\AutoMigrate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -9,7 +10,7 @@ use Throwable;
 
 /**
  * GET /api/v1/health — for uptime monitors.
- * Booleans only (no versions, paths or error text), 503 if anything is down.
+ * Booleans and counts only (no versions, paths or error text), 503 if anything is down.
  */
 class HealthController extends Controller
 {
@@ -30,6 +31,8 @@ class HealthController extends Controller
         return response()->json([
             'status' => $ok ? 'ok' : 'degraded',
             'checks' => $checks,
+            // Auto-migrate on/off, migrations not yet run, and a short code if the last attempt failed.
+            'migrations' => AutoMigrate::status(),
         ], $ok ? 200 : 503);
     }
 
