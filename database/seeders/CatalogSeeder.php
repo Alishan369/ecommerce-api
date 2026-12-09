@@ -24,6 +24,7 @@ class CatalogSeeder extends Seeder
         'scent_families' => ['image'],
         'categories' => ['image'],
         'products' => ['image'],
+        'product_media' => ['path'],
         'banners' => ['image', 'image_mobile', 'video'],
         'site_media' => ['image', 'video'],
         'coupons' => [],

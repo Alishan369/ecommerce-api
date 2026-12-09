@@ -18,6 +18,8 @@ class ProductResource extends JsonResource
             'description' => $this->description,
             'short_description' => $this->short_description,
             'image_url' => $this->image_url,
+            // Extra gallery photos and videos (product page only; the cover is image_url).
+            'media' => ProductMediaResource::collection($this->whenLoaded('media', fn () => $this->media->filter(fn ($m) => $m->url !== null)->values())),
             'gender' => $this->gender,
             'concentration' => $this->concentration,
             'size_ml' => $this->size_ml,

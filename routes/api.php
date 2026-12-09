@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BannerController as AdminBannerController;
 use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\ProductMediaController as AdminProductMediaController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\ScentFamilyController as AdminScentFamilyController;
 use App\Http\Controllers\Admin\SiteMediaController as AdminSiteMediaController;
@@ -71,7 +72,6 @@ Route::prefix('v1')->name('v1.')->group(function () {
         Route::apiResource('products', ProductController::class)
             ->parameters(['products' => 'product:slug'])
             ->only(['index', 'show']);
-
 
         Route::get('payments/methods', [PaymentController::class, 'methods'])->name('payments.methods');
 
@@ -187,6 +187,14 @@ Route::prefix('v1')->name('v1.')->group(function () {
             Route::post('products', [ProductController::class, 'store'])->name('products.store');
             Route::match(['put', 'patch'], 'products/{product:id}', [ProductController::class, 'update'])->name('products.update');
             Route::delete('products/{product:id}', [ProductController::class, 'destroy'])->name('products.destroy');
+
+            // Product gallery: extra photos and videos.
+            Route::get('products/{product:id}/media', [AdminProductMediaController::class, 'index'])->name('products.media.index');
+            Route::post('products/{product:id}/media', [AdminProductMediaController::class, 'store'])->name('products.media.store');
+            Route::put('products/{product:id}/media/order', [AdminProductMediaController::class, 'reorder'])->name('products.media.reorder');
+            Route::delete('products/{product:id}/media/{media}', [AdminProductMediaController::class, 'destroy'])
+                ->whereNumber('media')
+                ->name('products.media.destroy');
 
             Route::get('reviews', [ReviewController::class, 'adminIndex'])->name('reviews.index');
             Route::delete('reviews/{review}', [ReviewController::class, 'adminDestroy'])->whereNumber('review')->name('reviews.destroy');

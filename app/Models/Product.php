@@ -72,6 +72,12 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
+    /** Gallery photos and videos after the cover image, in display order. */
+    public function media()
+    {
+        return $this->hasMany(ProductMedia::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function reviews()
     {
         return $this->hasMany(Review::class);

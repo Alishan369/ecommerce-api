@@ -66,6 +66,7 @@ class ProductRepository implements ProductRepositoryInterface
             ->with([
                 'category:id,name,slug,parent_id',
                 'category.parent:id,name,slug,parent_id',
+                'media',
             ])
             ->where('slug', $slug)
             ->where('is_active', true)
