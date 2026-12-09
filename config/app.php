@@ -75,6 +75,10 @@ return [
     // On by default in production: an https storefront (Vercel) blocks http:// images as mixed content.
     'force_https' => (bool) env('FORCE_HTTPS', env('APP_ENV') === 'production'),
 
+    // Run `migrate --force` automatically on the first request after a deploy that adds migrations
+    // (App\Support\AutoMigrate). On by default in production; set AUTO_MIGRATE=false to manage it yourself.
+    'auto_migrate' => (bool) env('AUTO_MIGRATE', env('APP_ENV') === 'production'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

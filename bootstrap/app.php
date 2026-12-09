@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RunPendingMigrations;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -33,6 +34,9 @@ return Application::configure(basePath: dirname(__DIR__))
             ShareErrorsFromSession::class,
             ValidateCsrfToken::class,
         ]);
+
+        // New code never meets an old database: pending migrations run on the first request after a deploy.
+        $middleware->prepend(RunPendingMigrations::class);
 
         $middleware->append(SecurityHeaders::class);
     })
