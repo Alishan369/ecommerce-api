@@ -8,6 +8,8 @@ use App\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Support\StoredImage;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 class ProductRepository implements ProductRepositoryInterface
 {
@@ -66,11 +68,17 @@ class ProductRepository implements ProductRepositoryInterface
             ->with([
                 'category:id,name,slug,parent_id',
                 'category.parent:id,name,slug,parent_id',
-                'media',
+                // Until `php artisan migrate` has created the gallery table, pages still load without it.
+                ...(self::hasGallery() ? ['media'] : []),
             ])
             ->where('slug', $slug)
             ->where('is_active', true)
             ->firstOrFail();
+    }
+
+    private static function hasGallery(): bool
+    {
+        return Cache::remember('schema.product_media', now()->addMinutes(5), fn () => Schema::hasTable('product_media'));
     }
 
     private function applyFilters(Builder $query, array $filters, bool $activeCategoriesOnly): void
