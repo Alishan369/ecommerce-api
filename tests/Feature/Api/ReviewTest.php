@@ -89,6 +89,14 @@ class ReviewTest extends TestCase
 
         $this->actingAs($this->admin(), 'sanctum');
         $id = $this->getJson('/api/v1/admin/reviews')->assertOk()->assertJsonCount(2, 'data')->json('data.0.id');
+        $this->getJson('/api/v1/admin/reviews?rating=5')->assertJsonCount(1, 'data')->assertJsonPath('data.0.product.slug', $high->slug);
+        $this->getJson('/api/v1/admin/reviews?search=Low')->assertJsonCount(1, 'data')->assertJsonPath('data.0.product.slug', $low->slug);
+        $this->getJson('/api/v1/admin/reviews?max_rating=2')->assertJsonCount(1, 'data')->assertJsonPath('data.0.rating', 2);
+        $this->getJson('/api/v1/admin/reviews?verified=1')->assertJsonCount(0, 'data');
+        $this->getJson('/api/v1/admin/reviews')
+            ->assertJsonPath('summary.total', 2)
+            ->assertJsonPath('summary.low', 1)
+            ->assertJsonStructure(['data' => [['customer' => ['name', 'email']]]]);
         $this->deleteJson("/api/v1/admin/reviews/{$id}")->assertOk();
         $this->getJson('/api/v1/admin/reviews')->assertJsonCount(1, 'data');
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Review\StoreReviewRequest;
+use App\Http\Resources\AdminReviewResource;
 use App\Http\Resources\ReviewResource;
 use App\Models\Product;
 use App\Models\Review;
@@ -81,11 +82,21 @@ class ReviewController extends Controller
     {
         $filters = $request->validate([
             'rating' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:5'],
+            'max_rating' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:5'],
+            'verified' => ['sometimes', 'boolean'],
+            'product_id' => ['sometimes', 'integer'],
+            'search' => ['sometimes', 'nullable', 'string', 'max:100'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
             'page' => ['sometimes', 'integer', 'min:1'],
         ]);
 
-        return ReviewResource::collection($this->reviews->adminList($filters));
+        return AdminReviewResource::collection($this->reviews->adminList($filters))
+            ->additional(['summary' => [
+                'total' => Review::count(),
+                'average' => round((float) Review::avg('rating'), 2),
+                'verified' => Review::where('verified_purchase', true)->count(),
+                'low' => Review::where('rating', '<=', 2)->count(),
+            ]]);
     }
 
     public function adminDestroy(Review $review): JsonResponse
