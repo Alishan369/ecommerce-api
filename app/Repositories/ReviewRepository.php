@@ -79,9 +79,20 @@ class ReviewRepository implements ReviewRepositoryInterface
 
     public function adminList(array $filters = []): LengthAwarePaginator
     {
+        $search = trim((string) ($filters['search'] ?? ''));
+        $like = '%'.addcslashes($search, '%_\\').'%';
+
         return Review::query()
-            ->with(['user:id,name', 'product:id,name,slug'])
+            ->with(['user:id,name,email', 'product' => fn ($q) => $q->select('id', 'name', 'slug', 'image', 'fragrance_family', 'concentration', 'size_ml')])
             ->when($filters['rating'] ?? null, fn (Builder $q, $rating) => $q->where('rating', (int) $rating))
+            ->when($filters['max_rating'] ?? null, fn (Builder $q, $max) => $q->where('rating', '<=', (int) $max))
+            ->when(isset($filters['verified']), fn (Builder $q) => $q->where('verified_purchase', (bool) $filters['verified']))
+            ->when($filters['product_id'] ?? null, fn (Builder $q, $id) => $q->where('product_id', (int) $id))
+            ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w
+                ->where('title', 'like', $like)
+                ->orWhere('comment', 'like', $like)
+                ->orWhereHas('user', fn (Builder $u) => $u->where('name', 'like', $like)->orWhere('email', 'like', $like))
+                ->orWhereHas('product', fn (Builder $p) => $p->withTrashed()->where('name', 'like', $like))))
             ->latest()
             ->orderByDesc('id')
             ->paginate((int) ($filters['per_page'] ?? 20))
